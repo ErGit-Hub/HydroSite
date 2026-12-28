@@ -13,12 +13,16 @@ import { LANGUAGES, LanguageService } from '../../core/language.service';
     styleUrl: './lang-switcher.component.scss'
 })
 export class LangSwitcherComponent {
-  readonly languages = LANGUAGES;
-
   isOpen = false;
 
   private readonly language = inject(LanguageService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  // Геттер, а не поле `languages = LANGUAGES`: Vite в тестах копирует импорт, стоящий
+  // в инициализаторе поля, при загрузке модуля — до того, как LANGUAGES создан.
+  get languages() {
+    return LANGUAGES;
+  }
 
   get current(): string {
     return this.language.current;
