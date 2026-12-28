@@ -4,3 +4,14 @@
  * отступах под закреплённую шапку, поэтому выключать только здесь.
  */
 export const SHOW_DEV_BANNER = true;
+
+/**
+ * Новогоднее оформление главной: снег, иней и огоньки на карте.
+ * Гаснет само — первый момент, когда его уже нет (по времени Казахстана, UTC+5).
+ * Чтобы включить в следующем сезоне, достаточно сдвинуть дату.
+ */
+export const FESTIVE_UNTIL = new Date('2027-01-11T00:00:00+05:00');
+
+export function isFestiveSeason(now: Date = new Date()): boolean {
+  return now < FESTIVE_UNTIL;
+}

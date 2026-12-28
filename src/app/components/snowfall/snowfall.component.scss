@@ -1,0 +1,45 @@
+:host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* дорожка высотой с родителя: проценты в translateY дают полный пролёт при любой высоте */
+.lane {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  animation: snowFall linear infinite;
+}
+
+.flake {
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 35%, rgba(255, 255, 255, 0) 100%);
+  animation: snowSway ease-in-out infinite alternate;
+}
+
+@keyframes snowFall {
+  from { transform: translateY(-3%); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes snowSway {
+  from { transform: translateX(-12px); }
+  to { transform: translateX(12px); }
+}
+
+@media (max-width: 768px) {
+  .lane:nth-child(n + 21) {
+    display: none;
+  }
+}
+
+/* пауза, а не none: снежинки застывают вразброс, а не собираются у верхнего края */
+@media (prefers-reduced-motion: reduce) {
+  .lane,
+  .flake {
+    animation-play-state: paused;
+  }
+}
