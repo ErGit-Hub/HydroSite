@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
 
 import { NewsComponent  } from './news.component';
+import { TelegramNewsService } from '../../core/telegram-news.service';
 
 describe('NewsComponent', () => {
   let component: NewsComponent;
@@ -11,7 +13,11 @@ describe('NewsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NewsComponent],
-      providers: [provideRouter([]), provideTranslateService()]
+      providers: [
+        provideRouter([]), provideTranslateService(),
+        // без заглушки тест ходит в настоящую CMS и зависит от сети
+        { provide: TelegramNewsService, useValue: { getNews: () => of([]) } }
+      ]
     })
     .compileComponents();
 
