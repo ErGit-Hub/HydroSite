@@ -31,12 +31,40 @@ add_action( 'add_meta_boxes', function () {
 	add_meta_box( 'hg_home_slot_box', 'Место на главной', function ( $post ) {
 		wp_nonce_field( 'hg_home_slot_save', 'hg_home_slot_nonce' );
 		$cur = (int) get_post_meta( $post->ID, HG_HOME_SLOT, true );
-		echo '<select name="' . esc_attr( HG_HOME_SLOT ) . '" style="width:100%">';
+		echo '<select name="' . esc_attr( HG_HOME_SLOT ) . '" style="width:100%;max-width:100%;box-sizing:border-box">';
 		foreach ( HG_HOME_SLOTS as $value => $label ) {
 			printf( '<option value="%d"%s>%s</option>', $value, selected( $cur, $value, false ), esc_html( $label ) );
 		}
 		echo '</select><p><em>На одном месте — одна новость: у прежней место снимется.</em></p>';
 	}, 'post', 'side', 'high' );
+} );
+
+// Блок всегда справа: если его перетащили вниз, WordPress запоминает это для пользователя.
+// Убираем его из сохранённого порядка — тогда действует место, заданное выше ('side').
+add_filter( 'get_user_option_meta-box-order_post', function ( $order ) {
+	if ( is_array( $order ) ) {
+		foreach ( $order as $context => $ids ) {
+			$order[ $context ] = implode( ',', array_diff( explode( ',', $ids ), array( 'hg_home_slot_box' ) ) );
+		}
+	}
+	return $order;
+} );
+
+// Оформление блока под соседние панели («Рубрики», «Метки»): те же отступы и стрелка-шеврон.
+// Стрелки «вверх/вниз» прячем: в блочном редакторе «вниз» уносит блок из правой колонки с глаз долой.
+add_action( 'admin_head', function () {
+	echo <<<'CSS'
+<style>
+#hg_home_slot_box .handle-order-higher,
+#hg_home_slot_box .handle-order-lower { display: none !important; }
+#hg_home_slot_box .postbox-header .hndle { padding: 0 16px !important; font-size: 13px !important; font-weight: 500 !important; }
+#hg_home_slot_box .inside { margin: 0 !important; padding: 0 16px 16px !important; }
+#hg_home_slot_box .handle-actions { margin-right: 16px !important; }
+#hg_home_slot_box .handlediv { width: 24px !important; }
+#hg_home_slot_box .toggle-indicator::before { content: "\f343" !important; font: normal 18px/1 dashicons !important; text-indent: 0; }
+#hg_home_slot_box.closed .toggle-indicator::before { content: "\f347" !important; }
+</style>
+CSS;
 } );
 
 add_action( 'save_post_post', function ( $post_id ) {
