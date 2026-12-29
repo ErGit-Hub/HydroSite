@@ -40,7 +40,7 @@ export class NewsPreviewComponent implements OnInit {
   }
 
   thumbSrc(n: NewsItem): string {
-    return pickTopicImage(n, this.currentLang);
+    return pickTopicImage(n);
   }
 
   /** Выбранное вручную показываем на любом языке: без перевода pickLang берёт имеющийся текст. */

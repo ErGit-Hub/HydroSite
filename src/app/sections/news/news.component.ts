@@ -43,7 +43,7 @@ export class NewsComponent implements OnInit {
 
   thumbSrc(n: NewsItem): string {
     const unverified = n.image !== NEWS_PLACEHOLDER_IMAGE && !this.verifiedImages.has(n.id);
-    return pickTopicImage(n, this.currentLang, unverified);
+    return pickTopicImage(n, unverified);
   }
 
   /** Посты без текста на текущем языке (например, kz-only из Telegram) не показываем вовсе. */

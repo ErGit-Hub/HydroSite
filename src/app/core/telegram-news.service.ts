@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 
+import { decodeEntities, stripEmoji, stripTags } from './text.util';
+import { applyTranslations, ManualTranslations } from './news-translations.util';
 import { LocalizedText, NewsItem, NEWS_PLACEHOLDER_IMAGE } from '../models/news.model';
 
 // 100 — максимум, который WP REST API отдаёт за один запрос (per_page выше игнорируется/режется);
@@ -28,28 +30,10 @@ interface WpPost {
   title: { rendered: string };
   excerpt: { rendered: string };
   content: { rendered: string };
-  meta?: { hg_i18n?: string; hg_home_slot?: number };
+  meta?: ManualTranslations & { hg_i18n?: string; hg_home_slot?: number };
   _embedded?: {
     'wp:featuredmedia'?: WpMedia[];
   };
-}
-
-function decodeEntities(html: string): string {
-  const el = document.createElement('textarea');
-  el.innerHTML = html;
-  return el.value;
-}
-
-function stripTags(html: string): string {
-  return decodeEntities(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-}
-
-/** Эмодзи из Telegram: в шрифте сайта их нет, вместо них рисуются «квадратики». © ® ™ не трогаем. */
-const EMOJI = /(?![\u00a9\u00ae\u2122])[\p{Extended_Pictographic}\p{Regional_Indicator}\u200d\ufe0f\u20e3]/gu;
-
-/** Убирает эмодзи; переводы строк и HTML-разметку не трогает — только схлопывает пробелы, оставшиеся на месте значка. */
-function stripEmoji(text: string): string {
-  return text.replace(EMOJI, '').replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/gm, '');
 }
 
 function stripEmojiLocalized(value: LocalizedText): LocalizedText {
@@ -84,15 +68,15 @@ export function pickMediaUrl(media: WpMedia | undefined): string | undefined {
   return (sizes?.['1536x1536'] ?? sizes?.['large'])?.source_url ?? media?.source_url;
 }
 
-function mapPost(post: WpPost): NewsItem {
+export function mapPost(post: WpPost): NewsItem {
   const i18n = parseI18n(post.meta?.hg_i18n);
   const preview = i18n ? i18n.preview : stripTags(post.excerpt.rendered);
-  return {
+  const item: NewsItem = {
     id: post.id,
-    title: stripEmojiLocalized(i18n ? i18n.title : decodeEntities(post.title.rendered)),
-    preview: stripEmojiLocalized(preview),
-    content: stripEmojiLocalized(i18n ? i18n.content : preview),
-    fullContent: stripEmojiLocalized(i18n ? i18n.fullContent : post.content.rendered),
+    title: i18n ? i18n.title : decodeEntities(post.title.rendered),
+    preview,
+    content: i18n ? i18n.content : preview,
+    fullContent: i18n ? i18n.fullContent : post.content.rendered,
     image:
       i18n?.image ??
       pickMediaUrl(post._embedded?.['wp:featuredmedia']?.[0]) ??
@@ -103,6 +87,15 @@ function mapPost(post: WpPost): NewsItem {
     // посты без него написаны вручную в wp-admin (или взяты из старого NEWS_DATA).
     // Пост из Telegram, где упоминается сама Казгидрогеология, тоже считаем своим.
     source: !i18n || mentionsCompany(post) ? 'local' : 'telegram',
+  };
+  // эмодзи убираем после переводов, чтобы и во введённом вручную их не осталось
+  const translated = applyTranslations(item, post.meta);
+  return {
+    ...translated,
+    title: stripEmojiLocalized(translated.title),
+    preview: stripEmojiLocalized(translated.preview),
+    content: stripEmojiLocalized(translated.content),
+    fullContent: stripEmojiLocalized(translated.fullContent),
   };
 }
 

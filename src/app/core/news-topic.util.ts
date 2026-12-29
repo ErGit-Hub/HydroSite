@@ -45,12 +45,13 @@ const DEFAULT_TOPIC_IMAGE = `${BASE}/water.svg`;
  * используется, пока ссылка (часто временная, из Telegram CDN) ещё не проверена
  * на загрузку, чтобы не показывать фото, которое тут же сменится на иконку.
  */
-export function pickTopicImage(item: NewsItem, lang: string, treatAsUnverified = false): string {
+export function pickTopicImage(item: NewsItem, treatAsUnverified = false): string {
   if (item.image !== NEWS_PLACEHOLDER_IMAGE && !treatAsUnverified) {
     return item.image;
   }
 
-  const text = `${pickLang(item.title, lang)} ${pickLang(item.preview, lang)}`.toLowerCase();
+  // тема не должна зависеть от языка интерфейса, а ключевые слова есть только русские и казахские
+  const text = `${pickLang(item.title, 'ru')} ${pickLang(item.preview, 'ru')}`.toLowerCase();
   const topic = TOPICS.find(t => t.keywords.some(k => text.includes(k)));
   return topic?.image ?? DEFAULT_TOPIC_IMAGE;
 }
