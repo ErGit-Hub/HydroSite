@@ -58,7 +58,7 @@ export const NEWS_DATA: NewsItem[] = [
     с участием молодежи и общественных организаций.
   </p>
 `,
-    image: 'assets/images/news/new6.png',
+    image: 'assets/images/news/new6.jpg',
     date: '2026-03-23',
     homeSlot: 1,
   },
@@ -143,7 +143,7 @@ export const NEWS_DATA: NewsItem[] = [
         
         <h3>Перспективы</h3>
         <p>Разработка и реализация Концепции позволит эффективно использовать подземные водные ресурсы страны, обеспечивая устойчивое развитие регионов и повышение качества жизни населения.</p>`,
-    image: 'assets/images/news/new1.png',
+    image: 'assets/images/news/new1.jpg',
     date: '2026-02-13',
     homeSlot: 4,
   },
@@ -180,7 +180,7 @@ export const NEWS_DATA: NewsItem[] = [
         <p>Новая структура управления позволит повысить эффективность работы службы, улучшить координацию между регионами и обеспечить более качественное предоставление услуг в области гирогеологии.</p>
         
         <p>Внедрение передового международного опыта поможет вывести гидрогеологическую отрасль Казахстана на новый уровень развития.</p>`,
-    image: 'assets/images/news/new2.png',
+    image: 'assets/images/news/new2.jpg',
     date: '2025-11-28',
     homeSlot: 5,
   },
@@ -290,7 +290,7 @@ export const NEWS_DATA: NewsItem[] = [
     для отслеживания состояния родников в режиме реального времени.
   </p>
 `,
-  image: 'assets/images/news/new5.png',
+  image: 'assets/images/news/new5.jpg',
     date: '2026-03-15',
     homeSlot: 3,
   },

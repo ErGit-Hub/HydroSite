@@ -17,6 +17,11 @@ interface NewsI18n {
   image?: string;
 }
 
+interface WpMedia {
+  source_url: string;
+  media_details?: { sizes?: Record<string, { source_url: string }> };
+}
+
 interface WpPost {
   id: number;
   date: string;
@@ -25,7 +30,7 @@ interface WpPost {
   content: { rendered: string };
   meta?: { hg_i18n?: string; hg_home_slot?: number };
   _embedded?: {
-    'wp:featuredmedia'?: { source_url: string }[];
+    'wp:featuredmedia'?: WpMedia[];
   };
 }
 
@@ -73,6 +78,12 @@ function mentionsCompany(post: WpPost): boolean {
   return haystack.includes('казгидрогеология') || haystack.includes('қазгидрогеология');
 }
 
+/** Уменьшенная копия, которую WordPress делает при загрузке; оригинал — только если копий нет. */
+export function pickMediaUrl(media: WpMedia | undefined): string | undefined {
+  const sizes = media?.media_details?.sizes;
+  return (sizes?.['1536x1536'] ?? sizes?.['large'])?.source_url ?? media?.source_url;
+}
+
 function mapPost(post: WpPost): NewsItem {
   const i18n = parseI18n(post.meta?.hg_i18n);
   const preview = i18n ? i18n.preview : stripTags(post.excerpt.rendered);
@@ -84,7 +95,7 @@ function mapPost(post: WpPost): NewsItem {
     fullContent: stripEmojiLocalized(i18n ? i18n.fullContent : post.content.rendered),
     image:
       i18n?.image ??
-      post._embedded?.['wp:featuredmedia']?.[0]?.source_url ??
+      pickMediaUrl(post._embedded?.['wp:featuredmedia']?.[0]) ??
       NEWS_PLACEHOLDER_IMAGE,
     date: post.date.slice(0, 10),
     homeSlot: post.meta?.hg_home_slot || undefined,

@@ -1,16 +1,18 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { NEWS_DATA } from '../../models/news.data';
-import { NewsItem, NEWS_PLACEHOLDER_IMAGE } from '../../models/news.model';
-import { arrangeHomeTiles, HOME_TILE_COUNT } from '../../core/home-tiles.util';
+import { NewsItem } from '../../models/news.model';
+import { arrangeHomeTiles } from '../../core/home-tiles.util';
+import { homeFeed, loadHomeNews, saveHomeNews } from '../../core/home-news.cache';
 import { TelegramNewsService } from '../../core/telegram-news.service';
 import { LanguageService } from '../../core/language.service';
-import { pickLang, hasLang, markImageBroken } from '../../core/news-lang.util';
-import { pickTopicImage, trackVerifiedImages } from '../../core/news-topic.util';
+import { pickLang, markImageBroken } from '../../core/news-lang.util';
+import { pickTopicImage } from '../../core/news-topic.util';
 
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
 
-const FEED_COUNT = 6;
+const byDateDesc = (news: NewsItem[]) => news.sort((a, b) => b.date.localeCompare(a.date));
+const localNews = () => byDateDesc(NEWS_DATA.map(n => ({ ...n })));
 
 @Component({
     selector: 'app-news-preview',
@@ -19,28 +21,26 @@ const FEED_COUNT = 6;
     styleUrl: './news-preview.component.scss'
 })
 export class NewsPreviewComponent implements OnInit {
+  private readonly cached = loadHomeNews();
   /**
-   * Пусто, пока не пришли настоящие новости — раньше здесь сразу стоял NEWS_DATA
-   * (старые локальные образцы с фото), из-за чего при загрузке на долю секунды
-   * показывались не те новости, а затем список резко менялся на актуальный.
+   * Сразу показываем прошлый вид главной из браузера, а при первом заходе — новости из
+   * самого сайта; когда ответит CMS, блок обновляется.
    */
-  private news: NewsItem[] = [];
-  loading = true;
-  readonly skeletonTiles = Array.from({ length: HOME_TILE_COUNT }, (_, i) => i);
+  private news: NewsItem[] = this.cached ?? localNews();
+  /** Первый заход: список справа ждёт CMS, чтобы не мелькать старыми записями. */
+  private feedPending = !this.cached;
   readonly pickLang = pickLang;
   readonly onImageError = markImageBroken;
 
   private readonly telegramNews = inject(TelegramNewsService);
   private readonly language = inject(LanguageService);
-  private readonly verifiedImages = new Set<NewsItem['id']>();
 
   get currentLang(): string {
     return this.language.current;
   }
 
   thumbSrc(n: NewsItem): string {
-    const unverified = n.image !== NEWS_PLACEHOLDER_IMAGE && !this.verifiedImages.has(n.id);
-    return pickTopicImage(n, this.currentLang, unverified);
+    return pickTopicImage(n, this.currentLang);
   }
 
   /** Выбранное вручную показываем на любом языке: без перевода pickLang берёт имеющийся текст. */
@@ -48,19 +48,19 @@ export class NewsPreviewComponent implements OnInit {
     return arrangeHomeTiles(this.news);
   }
 
-  /** Список справа: свежие новости на текущем языке по дате, кроме стоящих в коллаже. */
   get feed(): NewsItem[] {
-    const tiles = this.tiles;
-    return this.news
-      .filter(n => !tiles.includes(n) && hasLang(n.title, this.currentLang))
-      .slice(0, FEED_COUNT);
+    return this.feedPending ? [] : homeFeed(this.news, this.currentLang);
   }
 
   ngOnInit() {
     this.telegramNews.getNews().subscribe(remote => {
-      this.news = [...NEWS_DATA.map(n => ({ ...n })), ...remote].sort((a, b) => b.date.localeCompare(a.date));
-      this.loading = false;
-      trackVerifiedImages(this.news, this.verifiedImages);
+      this.feedPending = false;
+      // пусто — CMS недоступна: оставляем то, что уже на экране
+      if (!remote.length) {
+        return;
+      }
+      this.news = byDateDesc([...localNews(), ...remote]);
+      saveHomeNews(this.news);
     });
   }
 }

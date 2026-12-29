@@ -4,11 +4,6 @@
 
     <div class="layout">
     <div class="collage">
-      @if (loading) {
-        @for (i of skeletonTiles; track i) {
-          <div class="tile skeleton"></div>
-        }
-      } @else {
         @for (n of tiles; track $index) {
           @if (n) {
           <a class="tile" [routerLink]="['/news', n.id]">
@@ -22,7 +17,6 @@
             <div class="tile"></div>
           }
         }
-      }
     </div>
 
     <aside class="feed">
