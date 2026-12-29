@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { NEWS_DATA } from '../../models/news.data';
 import { NewsItem, NEWS_PLACEHOLDER_IMAGE } from '../../models/news.model';
+import { arrangeHomeTiles, HOME_TILE_COUNT } from '../../core/home-tiles.util';
 import { TelegramNewsService } from '../../core/telegram-news.service';
 import { LanguageService } from '../../core/language.service';
 import { pickLang, hasLang, markImageBroken } from '../../core/news-lang.util';
@@ -9,7 +10,7 @@ import { pickTopicImage, trackVerifiedImages } from '../../core/news-topic.util'
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
 
-const PREVIEW_COUNT = 3;
+const FEED_COUNT = 6;
 
 @Component({
     selector: 'app-news-preview',
@@ -25,6 +26,7 @@ export class NewsPreviewComponent implements OnInit {
    */
   private news: NewsItem[] = [];
   loading = true;
+  readonly skeletonTiles = Array.from({ length: HOME_TILE_COUNT }, (_, i) => i);
   readonly pickLang = pickLang;
   readonly onImageError = markImageBroken;
 
@@ -41,9 +43,17 @@ export class NewsPreviewComponent implements OnInit {
     return pickTopicImage(n, this.currentLang, unverified);
   }
 
-  /** Первые PREVIEW_COUNT постов, у которых вообще есть текст на текущем языке. */
-  get visibleNews(): NewsItem[] {
-    return this.news.filter(n => hasLang(n.title, this.currentLang)).slice(0, PREVIEW_COUNT);
+  /** Выбранное вручную показываем на любом языке: без перевода pickLang берёт имеющийся текст. */
+  get tiles(): (NewsItem | undefined)[] {
+    return arrangeHomeTiles(this.news);
+  }
+
+  /** Список справа: свежие новости на текущем языке по дате, кроме стоящих в коллаже. */
+  get feed(): NewsItem[] {
+    const tiles = this.tiles;
+    return this.news
+      .filter(n => !tiles.includes(n) && hasLang(n.title, this.currentLang))
+      .slice(0, FEED_COUNT);
   }
 
   ngOnInit() {

@@ -40,7 +40,8 @@ async function main() {
     const cutoff = group === 'company' ? companyCutoff : industryCutoff;
     const postDate = new Date(post.date);
 
-    if (postDate >= cutoff) continue;
+    // Новость, стоящую в коллаже на главной, по сроку не удаляем: её снимают только вручную.
+    if (postDate >= cutoff || post.meta?.hg_home_slot) continue;
 
     toDelete++;
     const label = `#${post.id} (${group}, ${post.date.slice(0, 10)}) — ${stripTags(post.title?.rendered ?? '')}`;

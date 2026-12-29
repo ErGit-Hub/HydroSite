@@ -23,7 +23,7 @@ interface WpPost {
   title: { rendered: string };
   excerpt: { rendered: string };
   content: { rendered: string };
-  meta?: { hg_i18n?: string };
+  meta?: { hg_i18n?: string; hg_home_slot?: number };
   _embedded?: {
     'wp:featuredmedia'?: { source_url: string }[];
   };
@@ -87,6 +87,7 @@ function mapPost(post: WpPost): NewsItem {
       post._embedded?.['wp:featuredmedia']?.[0]?.source_url ??
       NEWS_PLACEHOLDER_IMAGE,
     date: post.date.slice(0, 10),
+    homeSlot: post.meta?.hg_home_slot || undefined,
     // hg_i18n пишет только автоматика из Telegram (см. scripts/fetch-telegram-news.mjs) —
     // посты без него написаны вручную в wp-admin (или взяты из старого NEWS_DATA).
     // Пост из Telegram, где упоминается сама Казгидрогеология, тоже считаем своим.

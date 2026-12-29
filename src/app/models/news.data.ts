@@ -59,7 +59,8 @@ export const NEWS_DATA: NewsItem[] = [
   </p>
 `,
     image: 'assets/images/news/new6.png',
-    date: '2026-03-23'
+    date: '2026-03-23',
+    homeSlot: 1,
   },
     {
     id: 3,
@@ -108,7 +109,8 @@ export const NEWS_DATA: NewsItem[] = [
         <h3>Значение акции</h3>
         <p>Экологическая акция «Мөлдір бұлақ» направлена на сохранение и восстановление природных источников воды, что имеет важное значение для экологии регионов и обеспечения населения чистой водой.</p>`,
     image: 'assets/images/news/new3.jpg',
-    date: '2026-03-23'
+    date: '2026-03-23',
+    homeSlot: 2,
   },
   {
     id: 1,
@@ -142,7 +144,8 @@ export const NEWS_DATA: NewsItem[] = [
         <h3>Перспективы</h3>
         <p>Разработка и реализация Концепции позволит эффективно использовать подземные водные ресурсы страны, обеспечивая устойчивое развитие регионов и повышение качества жизни населения.</p>`,
     image: 'assets/images/news/new1.png',
-    date: '2026-02-13'
+    date: '2026-02-13',
+    homeSlot: 4,
   },
   {
     id: 2,
@@ -178,7 +181,8 @@ export const NEWS_DATA: NewsItem[] = [
         
         <p>Внедрение передового международного опыта поможет вывести гидрогеологическую отрасль Казахстана на новый уровень развития.</p>`,
     image: 'assets/images/news/new2.png',
-    date: '2025-11-28'
+    date: '2025-11-28',
+    homeSlot: 5,
   },
 
   {
@@ -287,7 +291,8 @@ export const NEWS_DATA: NewsItem[] = [
   </p>
 `,
   image: 'assets/images/news/new5.png',
-    date: '2026-03-15'
+    date: '2026-03-15',
+    homeSlot: 3,
   },
  
 ];

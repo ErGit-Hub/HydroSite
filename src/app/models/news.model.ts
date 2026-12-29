@@ -15,4 +15,6 @@ export interface NewsItem {
   /** Откуда пришла новость: вручную в news.data.ts, или автоматически из Telegram-канала. */
   source?: 'local' | 'telegram';
   sourceUrl?: string;
+  /** Место в коллаже на главной (1–5), задаётся вручную в wp-admin. */
+  homeSlot?: number;
 }

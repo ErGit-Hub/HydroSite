@@ -1,33 +1,39 @@
 <section class="news-preview">
   <div class="container">
-    <h2>{{ 'NEWS.TITLE' | translate }}</h2>
+    <h2>{{ 'NEWS.PRESS_CENTER' | translate }}</h2>
 
-    <div class="news-list">
+    <div class="layout">
+    <div class="collage">
       @if (loading) {
-        @for (i of [1,2,3]; track i) {
-          <div class="news-row skeleton">
-            <div class="thumb"></div>
-            <div class="info">
-              <div class="date"></div>
-              <h3></h3>
-            </div>
-          </div>
+        @for (i of skeletonTiles; track i) {
+          <div class="tile skeleton"></div>
         }
       } @else {
-        @for (n of visibleNews; track n) {
-          <div class="news-row" [routerLink]="['/news', n.id]">
-            <div class="thumb">
-              <img [src]="thumbSrc(n)" alt="" (error)="onImageError(n)" />
-            </div>
-            <div class="info">
-              <div class="date">{{ n.date }}</div>
-              <h3>{{ pickLang(n.title, currentLang) }}</h3>
-            </div>
-          </div>
+        @for (n of tiles; track $index) {
+          @if (n) {
+          <a class="tile" [routerLink]="['/news', n.id]">
+            <img [src]="thumbSrc(n)" alt="" (error)="onImageError(n)" />
+            <span class="caption">
+              <span class="date">{{ n.date }}</span>
+              <span class="title">{{ pickLang(n.title, currentLang) }}</span>
+            </span>
+          </a>
+          } @else {
+            <div class="tile"></div>
+          }
         }
       }
     </div>
 
-    <a class="see-all" routerLink="/news">{{ 'NEWS.SEE_ALL' | translate }} →</a>
+    <aside class="feed">
+      @for (n of feed; track n.id) {
+        <a class="item" [routerLink]="['/news', n.id]">
+          <span class="date">{{ n.date }}</span>
+          <span class="title">{{ pickLang(n.title, currentLang) }}</span>
+        </a>
+      }
+      <a class="see-all" routerLink="/news">{{ 'NEWS.SEE_ALL' | translate }} →</a>
+    </aside>
+    </div>
   </div>
 </section>
