@@ -5,6 +5,7 @@ import { TelegramNewsService } from '../../../core/telegram-news.service';
 import { LanguageService } from '../../../core/language.service';
 import { pickLang, hasLang, markImageBroken } from '../../../core/news-lang.util';
 import { CommonModule } from '@angular/common';
+import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
@@ -40,10 +41,10 @@ export class NewsDetailsComponent implements OnInit {
 
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
+    const local = NEWS_DATA.find(n => String(n.id) === id);
 
-    this.telegramNews.getNews().subscribe(remote => {
-      const all = [...NEWS_DATA.map(n => ({ ...n })), ...remote];
-      const found = all.find(n => String(n.id) === id);
+    // Новости из самого сайта показываем сразу, из CMS — запрашиваем только нужную.
+    (local ? of({ ...local }) : this.telegramNews.getNewsItem(id)).subscribe(found => {
       this.newsItem = found && hasLang(found.title, this.currentLang) ? found : undefined;
 
       if (!this.newsItem) {

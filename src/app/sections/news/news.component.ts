@@ -78,14 +78,25 @@ export class NewsComponent implements OnInit {
   }
 
   ngOnInit() {
+    // Уже скачанное (например, на главной) показываем сразу и обновляем после ответа CMS.
+    if (this.telegramNews.lastNews?.length) {
+      this.show(this.telegramNews.lastNews);
+    }
     this.telegramNews.getNews().subscribe(remote => {
-      this.news = [...NEWS_DATA.map(n => ({ ...n })), ...remote].sort((a, b) => b.date.localeCompare(a.date));
-      this.loading = false;
-      trackVerifiedImages(this.news, this.verifiedImages);
+      // пусто — CMS недоступна: не убираем то, что уже на экране
+      if (remote.length || this.loading) {
+        this.show(remote);
+      }
     });
 
     setTimeout(() => {
       this.isVisible = true;
     }, 50);
+  }
+
+  private show(remote: NewsItem[]): void {
+    this.news = [...NEWS_DATA.map(n => ({ ...n })), ...remote].sort((a, b) => b.date.localeCompare(a.date));
+    this.loading = false;
+    trackVerifiedImages(this.news, this.verifiedImages);
   }
 }

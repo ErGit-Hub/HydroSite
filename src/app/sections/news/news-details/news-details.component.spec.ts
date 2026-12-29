@@ -17,7 +17,7 @@ describe('NewsDetailsComponent', () => {
       providers: [
         provideTranslateService(), provideRouter([{ path: '404', children: [] }]),
         // без заглушки тест ходит в настоящую CMS и зависит от сети
-        { provide: TelegramNewsService, useValue: { getNews: () => of([]) } }
+        { provide: TelegramNewsService, useValue: { getNewsItem: () => of(undefined) } }
       ]
     })
     .compileComponents();

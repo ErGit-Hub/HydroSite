@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
 
 import { decodeEntities, stripEmoji, stripTags } from './text.util';
 import { applyTranslations, ManualTranslations } from './news-translations.util';
@@ -8,7 +8,8 @@ import { LocalizedText, NewsItem, NEWS_PLACEHOLDER_IMAGE } from '../models/news.
 
 // 100 — максимум, который WP REST API отдаёт за один запрос (per_page выше игнорируется/режется);
 // постов больше 100 — дальше страницы забираются через X-WP-TotalPages, см. fetchPage().
-const CMS_POSTS_URL = 'https://cms.hydrogeo.kz/?rest_route=/wp/v2/posts&_embed&per_page=100';
+const CMS_URL = 'https://cms.hydrogeo.kz/?rest_route=/wp/v2/posts';
+const CMS_POSTS_URL = `${CMS_URL}&_embed&per_page=100`;
 
 /** Мультиязычные варианты полей поста — пишет только `fetch-telegram-news.mjs`, см. scripts/fetch-telegram-news.mjs. */
 interface NewsI18n {
@@ -107,6 +108,27 @@ export function mapPost(post: WpPost): NewsItem {
 @Injectable({ providedIn: 'root' })
 export class TelegramNewsService {
   private readonly http = inject(HttpClient);
+  private loaded: NewsItem[] = [];
+
+  /** Что уже скачано в этом посещении — чтобы переходы между страницами не ждали CMS. */
+  get lastNews(): NewsItem[] {
+    return this.loaded;
+  }
+
+  /** Одна новость CMS: из уже скачанных, а при прямом заходе — одним коротким запросом. */
+  getNewsItem(id: string): Observable<NewsItem | undefined> {
+    const known = this.loaded.find(n => String(n.id) === id);
+    if (known) {
+      return of(known);
+    }
+    if (!/^\d+$/.test(id)) {
+      return of(undefined);
+    }
+    return this.http.get<WpPost>(`${CMS_URL}/${id}&_embed&t=${Date.now()}`).pipe(
+      map(mapPost),
+      catchError(() => of(undefined)),
+    );
+  }
 
   getNews(): Observable<NewsItem[]> {
     return this.fetchPage(1).pipe(
@@ -120,6 +142,7 @@ export class TelegramNewsService {
         return forkJoin(restPages).pipe(map(pages => posts.concat(...pages)));
       }),
       map(posts => posts.map(mapPost)),
+      tap(news => (this.loaded = news)),
       catchError(() => of([])),
     );
   }
